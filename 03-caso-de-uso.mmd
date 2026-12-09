@@ -1,0 +1,43 @@
+flowchart LR
+    PACIENTE((Paciente))
+    MEDICO((Profissional de Saúde))
+    ADMIN((Administrador))
+
+    subgraph SISTEMA[Sistema PulseVida]
+        UC1[Cadastrar conta]
+        UC2[Realizar login]
+        UC3[Registrar pressão arterial]
+        UC4[Solicitar consulta]
+        UC5[Consultar aferições]
+        UC6[Consultar agendamentos]
+        UC7[Consultar histórico de atendimentos]
+
+        UC8[Visualizar fila de consultas]
+        UC9[Confirmar agendamento]
+        UC10[Cancelar agendamento]
+        UC11[Registrar atendimento clínico]
+        UC12[Atualizar agendamento para Atendido]
+
+        UC13[Gerenciar usuários]
+        UC14[Visualizar dados do sistema]
+    end
+
+    PACIENTE --> UC1
+    PACIENTE --> UC2
+    PACIENTE --> UC3
+    PACIENTE --> UC4
+    PACIENTE --> UC5
+    PACIENTE --> UC6
+    PACIENTE --> UC7
+
+    MEDICO --> UC2
+    MEDICO --> UC8
+    MEDICO --> UC9
+    MEDICO --> UC10
+    MEDICO --> UC11
+    UC11 --> UC12
+
+    ADMIN --> UC2
+    ADMIN --> UC13
+    ADMIN --> UC14
+    ADMIN --> UC8
