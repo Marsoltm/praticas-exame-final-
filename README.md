@@ -9,7 +9,7 @@ Plataforma web acadêmica responsiva para acompanhamento de pacientes com hipert
 * **Thiago Marsol Almeida Baiao** (`202323232`) — Gerência do projeto e integração
 * **Gabriel Macedo Guimarães** (`202412118`) — Desenvolvimento da aplicação e funcionalidades
 * **Esequias Ferraz de Andrade** (`202412524`) — Organização do repositório e documentação
-* **Sandro Brandão Rodrigues Junior** (`202423000`) — Documentação e apoio ao projeto
+
 
 ---
 
