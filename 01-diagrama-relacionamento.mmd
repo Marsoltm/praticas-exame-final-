@@ -1,0 +1,60 @@
+erDiagram
+    USUARIOS ||--o{ SESSOES : possui
+    USUARIOS ||--o{ METRICAS_USUARIO : registra
+    USUARIOS ||--o{ AGENDAMENTOS : solicita
+    USUARIOS o{--o{ AGENDAMENTOS : atende
+    USUARIOS ||--o{ ATENDIMENTOS : realiza
+    USUARIOS ||--o{ ATENDIMENTOS : recebe
+    AGENDAMENTOS o|--o{ ATENDIMENTOS : gera
+
+    USUARIOS {
+        int id PK
+        varchar nome
+        varchar email UK
+        varchar senha_hash
+        enum tipo
+        varchar cpf
+        varchar cartao_sus
+        varchar especialidade
+        varchar crm
+        tinyint ativo
+        timestamp criado_em
+    }
+
+    SESSOES {
+        int id PK
+        int usuario_id FK
+        varchar token_hash UK
+        datetime expira_em
+        timestamp criado_em
+    }
+
+    METRICAS_USUARIO {
+        int id PK
+        int usuario_id FK
+        int pressao_sistolica
+        int pressao_diastolica
+        int frequencia_cardiaca
+        text observacoes
+        timestamp registrado_em
+    }
+
+    AGENDAMENTOS {
+        int id PK
+        int paciente_id FK
+        int profissional_id FK
+        datetime data_hora
+        varchar motivo
+        enum status
+        timestamp criado_em
+    }
+
+    ATENDIMENTOS {
+        int id PK
+        int agendamento_id FK
+        int paciente_id FK
+        int profissional_id FK
+        varchar pressao
+        text conduta_observacoes
+        timestamp realizado_em
+    }
