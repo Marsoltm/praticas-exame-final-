@@ -1,0 +1,78 @@
+classDiagram
+    class Usuario {
+        +int id
+        +String nome
+        +String email
+        +String senhaHash
+        +String tipo
+        +boolean ativo
+        +autenticar(email, senha) Sessao
+        +encerrarSessao()
+    }
+
+    class Paciente {
+        +String cpf
+        +String cartaoSus
+        +registrarPressao(sistolica, diastolica, bpm, observacoes) Metrica
+        +solicitarConsulta(dataHora, motivo) Agendamento
+        +consultarHistorico()
+    }
+
+    class ProfissionalSaude {
+        +String especialidade
+        +String crm
+        +listarFila()
+        +confirmarAgendamento(id)
+        +cancelarAgendamento(id)
+        +registrarAtendimento(dados) Atendimento
+    }
+
+    class Administrador {
+        +gerenciarUsuarios()
+        +visualizarFila()
+    }
+
+    class Sessao {
+        +int id
+        +String tokenHash
+        +Date expiraEm
+        +validar() boolean
+    }
+
+    class Metrica {
+        +int id
+        +int pressaoSistolica
+        +int pressaoDiastolica
+        +int frequenciaCardiaca
+        +String observacoes
+        +Date registradoEm
+        +classificarPressao() String
+    }
+
+    class Agendamento {
+        +int id
+        +Date dataHora
+        +String motivo
+        +String status
+        +confirmar()
+        +cancelar()
+        +concluir()
+    }
+
+    class Atendimento {
+        +int id
+        +String pressao
+        +String condutaObservacoes
+        +Date realizadoEm
+    }
+
+    Usuario <|-- Paciente
+    Usuario <|-- ProfissionalSaude
+    Usuario <|-- Administrador
+    Usuario "1" --> "0..*" Sessao : possui
+    Paciente "1" --> "0..*" Metrica : registra
+    Paciente "1" --> "0..*" Agendamento : solicita
+    ProfissionalSaude "0..1" --> "0..*" Agendamento : acompanha
+    Agendamento "1" --> "0..1" Atendimento : origina
+    ProfissionalSaude "1" --> "0..*" Atendimento : realiza
+    Paciente "1" --> "0..*" Atendimento : recebe
