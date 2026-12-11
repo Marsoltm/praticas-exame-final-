@@ -1,51 +1,62 @@
 # PulseVida — Saúde Conectada
 
-Plataforma web acadêmica responsiva para acompanhamento de pacientes com hipertensão, organização de consultas e registro de atendimentos clínicos nas unidades de saúde de Saquarema.
+Plataforma web acadêmica responsiva para monitoramento de pacientes e organização dos fluxos de profissionais de saúde e administração em Saquarema/RJ, com backend Node.js/Express e persistência em banco MySQL-compatível.
 
----
+## O que está implementado
 
-## Equipe e Papéis
-
-* **Thiago Marsol Almeida Baiao** (`202323232`) — Gerência do projeto e integração
-* **Gabriel Macedo Guimarães** (`202412118`) — Desenvolvimento da aplicação e funcionalidades
-* **Esequias Ferraz de Andrade** (`202412524`) — Organização do repositório e documentação
-
-
----
-
-## Arquitetura e Tecnologias
-
-* **Front-end:** HTML5, CSS3 e JavaScript (interface responsiva para desktop e dispositivos móveis)
-* **Back-end:** Node.js (v22+) e Express (`backend/server.js`)
-* **Banco de Dados:** MySQL / TiDB Cloud (compatível com MySQL 8.0+)
-* **Segurança e Autenticação:** Derivação de senhas com `scrypt` + sal aleatório e sessões baseadas em tokens com hash `SHA-256`
-* **Documentação Técnica:** [Modelagem, DER, Diagrama de Classes e Casos de Uso](docs/MODELAGEM_E_ARQUITETURA.md)
-
----
-
-## Funcionalidades por Perfil
-
-| Perfil | Funcionalidades Principais |
+| Perfil | Telas e ações |
 | :--- | :--- |
-| **Público** | Página institucional, informações das unidades de saúde, orientações gerais de cuidado, cadastro de paciente e pesquisa de satisfação. |
-| **Paciente** | Login, painel resumo, registro e histórico pessoal de aferições de pressão arterial, solicitação/cancelamento de consultas, acompanhamento de status, histórico de atendimentos e atualização de dados cadastrais (nome, e-mail, CPF e Cartão SUS). |
-| **Profissional de Saúde (`medico`)** | Visualização da fila de solicitações e consultas, confirmação/cancelamento de agendamentos, consulta às aferições dos pacientes e registro de atendimentos clínicos vinculados ao agendamento. |
-| **Administrador (`administrador`)** | Visão administrativa sem exposição de dados clínicos sensíveis, listagem de usuários, criação controlada de contas profissionais/administrativas, ativação/desativação de contas e consulta às pesquisas de satisfação. |
+| **Paciente** | Cadastro público exclusivo de paciente; login; resumo; registro e histórico pessoal de aferições; solicitação/cancelamento de consultas; status atualizado pela equipe; histórico de atendimentos; manutenção do próprio nome, e-mail, CPF e Cartão SUS. |
+| **Profissional de saúde** | Fila de solicitações; confirmação/cancelamento de consulta; visualização de aferições registradas pelos pacientes; registro de atendimento com observações e pressão opcional; atendimento vinculado ao paciente/agendamento. |
+| **Administração** | Visão geral sem expor dados clínicos; consulta a usuários e agendamentos; criação controlada de acessos profissionais/administrativos; ativação e desativação de contas; gerenciamento de solicitações; leitura administrativa da pesquisa de satisfação. |
+| **Público** | Página institucional, acesso/cadastro, informações das unidades de saúde, orientações gerais de cuidado e pesquisa de satisfação persistida. |
 
----
+A interface adapta-se a telas pequenas, com navegação compacta, formulários acessíveis e tabelas com rolagem horizontal. Trata-se de uma aplicação web responsiva, não de um aplicativo nativo de loja.
 
-## Estrutura do Repositório
+## Acesso direto na Web + Conferência no MySQL (sem rodar localhost)
 
-```text
-├── backend/
-│   ├── migrations/          # Scripts SQL versionados (ex.: 001_initial.sql)
-│   ├── index.js             # Ponto de entrada para ambiente serverless (Vercel)
-│   └── server.js            # Servidor Express, autenticação e rotas da API
-├── docs/
-│   └── MODELAGEM_E_ARQUITETURA.md  # DER, Diagrama de Classes, Casos de Uso e Fluxo Lógico
-├── frontend/
-│   └── public/              # Telas HTML, estilos CSS e scripts client-side
-├── .env.example             # Modelo de variáveis de ambiente (sem credenciais)
-├── package.json             # Dependências e scripts do projeto
-├── netlify.toml             # Configuração de deploy do front-end
-└── vercel.json              # Configuração de deploy da API
+Você não precisa iniciar servidor local nem criar arquivo `.env` apenas para usar o sistema e consultar o banco em nuvem:
+
+1. **Abra a aplicação na web:** [https://praticas-extensionistas-v.vercel.app](https://praticas-extensionistas-v.vercel.app) e realize os fluxos (cadastro, login, aferições, agendamentos, atendimento médico e administração).
+2. **Abra o MySQL no PowerShell (TiDB Cloud — porta `4000`):**
+
+```powershell
+chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h gateway01.sa-east-1.prod.aws.tidbcloud.com -P 4000 -u <USUARIO_TIDB> -p<SENHA_TIDB> -D pulsevida --ssl-mode=REQUIRED --default-character-set=utf8mb4
+
+
+
+## Comandos dentro do prompt mysql>:
+
+CREATE DATABASE IF NOT EXISTS pulsevida CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE pulsevida;
+SHOW TABLES;
+
+SELECT * FROM usuarios;
+SELECT * FROM agendamentos;
+SELECT * FROM metricas_usuario;
+SELECT * FROM atendimentos;
+
+SELECT
+  id,
+  nome,
+  usuario,
+  tipo,
+  especialidade,
+  crm,
+  ativo,
+  DATE_FORMAT(criado_em, '%d/%m/%Y %H:%i') AS data_horario
+FROM usuarios
+ORDER BY id;
+´´
+
+``
+cp .env.example .env
+pnpm install --frozen-lockfile
+cd backend
+pnpm start
+´´
+``
+# Conexão ao MySQL local (porta 3306)
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u root -D pulsevida --default-character-set=utf8mb4 -p
