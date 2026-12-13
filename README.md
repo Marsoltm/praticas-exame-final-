@@ -51,12 +51,87 @@ FROM usuarios
 ORDER BY id;
 ´´
 
-``
+```bash
 cp .env.example .env
+# Edite DATABASE_URL com as credenciais da sua base MySQL.
+# Para criar o primeiro administrador, preencha temporariamente PULSE_BOOTSTRAP_ADMIN_PASSWORD.
 pnpm install --frozen-lockfile
 cd backend
 pnpm start
-´´
-``
-# Conexão ao MySQL local (porta 3306)
+```http://localhost:3000
+
+Abra ``. A aplicação executa as migrações versionadas automaticamente no início. O comando `pnpm migrate` executa apenas as migrações e fecha a conexão. Nunca coloque a senha de administrador ou credenciais de banco em `README.md`, `package.json`, imagens, comandos salvos, frontend ou no GitHub; `.env` está ignorado pelo Git.
+==========
+## Execução e Banco de Dados — MySQL Local (Porta 3306)
+
+### 1. Instalar dependências e iniciar o servidor (porta `3000`)
+
+Na raiz do projeto:
+
+```powershell
+pnpm install --frozen-lockfile
+```
+
+Em seguida, acesse a pasta `backend` e inicie a aplicação:
+
+```powershell
+cd backend
+pnpm start
+```
+
+Após iniciar, a aplicação fica disponível em:
+
+```text
+http://localhost:3000
+```
+
+### 2. Conectar ao MySQL local (porta `3306`) e conferir os dados
+
+Abra o MySQL local na porta `3306` (ou pelo terminal passando `-P 3306`), informe a senha configurada e execute:
+
+```powershell
 & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u root -D pulsevida --default-character-set=utf8mb4 -p
+```
+
+Dentro do MySQL:
+
+```sql
+USE pulsevida;
+SHOW TABLES;
+SELECT
+  id,
+  nome,
+  usuario,
+  email,
+  tipo,
+  especialidade,
+  crm,
+  ativo,
+  DATE_FORMAT(criado_em, '%d/%m/%Y %H:%i') AS data_horario
+FROM usuarios
+ORDER BY id;
+```
+
+### 3. Padronizar perfis médicos, especialidade e CRM
+
+Se os campos `tipo`, `especialidade` ou `crm` ainda não estiverem preenchidos nas contas médicas, execute:
+
+```sql
+UPDATE usuarios
+SET tipo = 'medico',
+    especialidade = COALESCE(NULLIF(especialidade, ''), 'Cardiologia'),
+    crm = COALESCE(NULLIF(crm, ''), 'CRM-RJ 528491')
+WHERE usuario = 'pedrosa';
+
+UPDATE usuarios
+SET tipo = 'medico',
+    especialidade = COALESCE(NULLIF(especialidade, ''), 'Clínica Médica'),
+    crm = COALESCE(NULLIF(crm, ''), 'CRM-RJ 529104')
+WHERE usuario = 'severo';
+
+
+UPDATE usuarios
+SET tipo = 'medico',
+    especialidade = COALESCE(NULLIF(especialidade, ''), 'Clínica Geral'),
+    crm = COALESCE(NULLIF(crm, ''), 'CRM-RJ 530112')
+WHERE usuario = 'pedro' OR id = 30001;

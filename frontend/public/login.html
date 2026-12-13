@@ -18,20 +18,88 @@
     <h1>Entrar na sua área</h1>
     <p class="auth-intro">Use o usuário ou e-mail associado à sua conta.</p>
     <div id="alert" class="alert" role="alert" aria-live="polite"></div>
-    <form id="loginForm">
+
+    <form id="loginForm" novalidate>
       <div class="field">
         <label for="usuario">Usuário ou e-mail</label>
-        <input id="usuario" name="usuario" autocomplete="username" required maxlength="254" autofocus>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" required maxlength="254" autofocus>
       </div>
+
       <div class="field" style="margin-top:14px">
         <label for="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="128">
+        <div class="password-box">
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="128">
+          <button
+            type="button"
+            id="toggleSenha"
+            class="password-toggle"
+            aria-label="Mostrar senha"
+            aria-pressed="false"
+          >
+            <svg id="eyeOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eyeClosed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-      <button id="submit" class="btn block" style="margin-top:19px" type="submit">Entrar com segurança</button>
+
+      <div class="auth-row-actions">
+        <button type="button" id="openRecoveryModal" class="link-btn">
+          Esqueceu a senha? Recuperar senha
+        </button>
+      </div>
+
+      <button id="submit" class="btn block" style="margin-top:8px" type="submit">Entrar com segurança</button>
     </form>
+
     <p class="auth-links">Ainda não tem conta? <a href="/cadastro">Cadastre-se como paciente</a></p>
     <p class="disclaimer">Profissionais de saúde e administradores recebem o acesso pela administração. A plataforma organiza informações e não substitui avaliação clínica.</p>
   </main>
+
+  <dialog id="recoveryDialog" class="dialog" aria-labelledby="recoveryTitle">
+    <h2 id="recoveryTitle">Recuperar senha</h2>
+    <p id="recoverySubtitle" class="dialog-subtitle">Informe o e-mail ou usuário cadastrado para gerar o código de recuperação.</p>
+
+    <div id="recoveryAlert" class="alert" role="alert" aria-live="polite"></div>
+
+    <!-- Etapa 1: Solicitar código -->
+    <form id="recoveryForm" novalidate>
+      <div class="field">
+        <label for="recoveryIdentificador">E-mail ou usuário</label>
+        <input id="recoveryIdentificador" name="identificador" type="text" required maxlength="254" placeholder="ex.: paciente@email.com">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="closeRecoveryModal" class="btn ghost small">Fechar</button>
+        <button type="submit" id="recoverySubmit" class="btn small">Gerar código</button>
+      </div>
+    </form>
+
+    <!-- Etapa 2: Redefinir senha com o código -->
+    <form id="resetPasswordForm" novalidate hidden style="margin-top:12px">
+      <div class="field">
+        <label for="resetTokenInput">Código de recuperação</label>
+        <input id="resetTokenInput" name="token" type="text" required maxlength="128" placeholder="Cole o código gerado">
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="novaSenhaInput">Nova senha (mín. 10 caracteres)</label>
+        <input id="novaSenhaInput" name="novaSenha" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="backToRecoveryStep1" class="btn ghost small">Voltar</button>
+        <button type="submit" id="resetSubmit" class="btn small">Salvar nova senha</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/js/auth.js" defer></script>
 </body>
 </html>

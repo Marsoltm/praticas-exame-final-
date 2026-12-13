@@ -571,6 +571,110 @@ app.post('/api/usuarios/equipe', authenticate, roles('administrador'), async (re
   }
 });
 
+app.post('/api/recuperar-senha', loginRateLimit, async (req, res, next) => {
+  try {
+    const identificador = clean(req.body?.identificador, 254).toLowerCase();
+    if (!identificador) return fail(res, 400, 'Informe seu e-mail ou usuário.');
+
+    // Limpa tokens expirados ou já usados
+    await pool.execute(
+      'DELETE FROM tokens_recuperacao_senha WHERE expira_em <= UTC_TIMESTAMP() OR usado_em IS NOT NULL'
+    );
+
+    const [rows] = await pool.execute(
+      'SELECT id, ativo FROM usuarios WHERE (usuario = ? OR email = ?) LIMIT 1',
+      [identificador, identificador]
+    );
+
+    const respostaBase = {
+      sucesso: true,
+      mensagem: 'Se houver uma conta ativa associada, um código de redefinição válido por 20 minutos foi gerado.'
+    };
+
+    const user = rows[0];
+    if (!user || !user.ativo) {
+      return res.json(respostaBase);
+    }
+
+    // Invalida tokens anteriores ainda não usados deste usuário
+    await pool.execute(
+      'UPDATE tokens_recuperacao_senha SET usado_em = UTC_TIMESTAMP() WHERE usuario_id = ? AND usado_em IS NULL',
+      [user.id]
+    );
+
+    // Gera token seguro e armazena apenas o hash SHA-256 no banco
+    const tokenBruto = crypto.randomBytes(24).toString('base64url');
+    const tokenHash = crypto.createHash('sha256').update(tokenBruto).digest('hex');
+
+    await pool.execute(
+      `INSERT INTO tokens_recuperacao_senha (usuario_id, token_hash, expira_em)
+       VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 20 MINUTE))`,
+      [user.id, tokenHash]
+    );
+
+    // Sem envio de e-mail configurado no servidor, devolve o token para teste/uso direto no modal.
+    // Quando integrar e-mail (Resend/SendGrid/SMTP), remova `tokenRecuperacao` da resposta e envie por e-mail.
+    return res.json({
+      ...respostaBase,
+      tokenRecuperacao: tokenBruto
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/redefinir-senha', loginRateLimit, async (req, res, next) => {
+  try {
+    const tokenBruto = clean(req.body?.token, 128);
+    const novaSenha = String(req.body?.novaSenha || '');
+
+    if (!tokenBruto) return fail(res, 400, 'Informe o código de recuperação.');
+    if (novaSenha.length < 10 || novaSenha.length > 128) {
+      return fail(res, 400, 'A nova senha deve ter entre 10 e 128 caracteres.');
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(tokenBruto).digest('hex');
+
+    const [rows] = await pool.execute(
+      `SELECT t.id AS token_id, t.usuario_id, u.ativo
+       FROM tokens_recuperacao_senha t
+       INNER JOIN usuarios u ON u.id = t.usuario_id
+       WHERE t.token_hash = ?
+         AND t.usado_em IS NULL
+         AND t.expira_em > UTC_TIMESTAMP()
+       LIMIT 1`,
+      [tokenHash]
+    );
+
+    const registro = rows[0];
+    if (!registro || !registro.ativo) {
+      return fail(res, 400, 'Código de recuperação inválido ou expirado.');
+    }
+
+    const novaSenhaHash = await hashPassword(novaSenha);
+
+    await pool.execute('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [
+      novaSenhaHash,
+      registro.usuario_id
+    ]);
+
+    await pool.execute(
+      'UPDATE tokens_recuperacao_senha SET usado_em = UTC_TIMESTAMP() WHERE id = ?',
+      [registro.token_id]
+    );
+
+    // Revoga sessões ativas anteriores por segurança
+    await pool.execute('DELETE FROM sessoes WHERE usuario_id = ?', [registro.usuario_id]);
+
+    return res.json({
+      sucesso: true,
+      mensagem: 'Senha redefinida com sucesso! Agora você já pode entrar com a nova senha.'
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get('/api/admin/usuarios', authenticate, roles('administrador'), async (_req, res, next) => {
   try {
     const [rows] = await pool.query(`
@@ -713,6 +817,7 @@ app.get('/portal/administracao', (_req, res) => {
 });
 app.get('/portal.html', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'portal.html')));
 app.get(['/login', '/login.html'], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'login.html')));
+app.get('/recuperar-senha', (_req, res) => res.redirect(302, '/login'));
 app.get(['/cadastro', '/cadastro.html'], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'cadastro.html')));
 app.get(['/feedback', '/feedback.html'], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'feedback.html')));
 app.get(['/dados_feedback.html'], (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'dados_feedback.html')));
