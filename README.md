@@ -23,7 +23,8 @@ Você não precisa iniciar servidor local nem criar arquivo `.env` apenas para u
 ```powershell
 chcp 65001
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h gateway01.sa-east-1.prod.aws.tidbcloud.com -P 4000 -u <USUARIO_TIDB> -p<SENHA_TIDB> -D pulsevida --ssl-mode=REQUIRED --default-character-set=utf8mb4
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h gateway01.sa-east-1.prod.aws.tidbcloud.com -P 4000 -u 2J1akc6etHw1hsG.root -p'NqbYLzxvKszl8o9W' --ssl-mode=REQUIRED pulsevida
+--default-character-set=utf8mb4
 
 
 
