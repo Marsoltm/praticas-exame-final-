@@ -20,11 +20,6 @@ Você não precisa iniciar servidor local nem criar arquivo `.env` apenas para u
 1. **Abra a aplicação na web:** [https://praticas-extensionistas-v.vercel.app](https://praticas-extensionistas-v.vercel.app) e realize os fluxos (cadastro, login, aferições, agendamentos, atendimento médico e administração).
 2. **Abra o MySQL no PowerShell (TiDB Cloud — porta `4000`):**
 
-```powershell
-chcp 65001
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h gateway01.sa-east-1.prod.aws.tidbcloud.com -P 4000 -u 2J1akc6etHw1hsG.root -p'NqbYLzxvKszl8o9W' --ssl-mode=REQUIRED pulsevida
---default-character-set=utf8mb4
 
 
 
